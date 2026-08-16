@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 508547997}
   - component: {fileID: 508547996}
   - component: {fileID: 508547995}
+  - component: {fileID: 508547998}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -307,10 +308,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
   Jump: {fileID: 3751961860931967093, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   Movement: {fileID: -739231154295020496, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  Dash: {fileID: 3065588176566134222, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   coyoteTime: 0.17
-  jumpSensitivity: 0.17
+  jumpSensitivity: 0.1
   speed: 1.5
   jumpPower: 1.5
+  dashPower: 1
+  dashSensitivity: 1
+  dashCooldown: 1
   groundCheck: {fileID: 1093112003}
   groundCheckRadius: 0.2
   groundLayer:
@@ -389,6 +394,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &508547998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508547993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a7a84bceab7a104bb8da76a2b4938a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityManager
 --- !u!1 &783621072
 GameObject:
   m_ObjectHideFlags: 0
