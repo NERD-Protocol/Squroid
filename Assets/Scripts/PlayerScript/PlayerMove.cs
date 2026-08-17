@@ -32,7 +32,8 @@ public class PlayerMove : MonoBehaviour
     private float dashCooldownTimer;
 
     public Vector2 CurrentMove { get; private set; }
-    public Vector2 CurrentFacing { get; private set; }
+    public int Side { get; private set; } = 1;
+    public bool SideLock { get; set; } = false;
 
     private void OnEnable()
     {
@@ -54,10 +55,12 @@ public class PlayerMove : MonoBehaviour
 
     void Update()
     {
-        if (Movement.action.ReadValue<Vector2>() == Vector2.zero)
-            CurrentFacing = CurrentMove;
-
         CurrentMove = Movement.action.ReadValue<Vector2>();
+
+        if (!SideLock && CurrentMove.x != 0f)
+        {
+            transform.localScale = new Vector3((CurrentMove.x > 0 ? 1f : -1f), 1f, 1f);
+        }
 
         if (Dash.action.WasPressedThisFrame())
         {
@@ -106,11 +109,11 @@ public class PlayerMove : MonoBehaviour
                     lastGroundTime = -1f;
                 }
                 else if ((doubleJumpCounter > 0) && abilityManager.DoubleJump)//сработает только после первого прыжка и если есть возможность на второй доп. прыжок
-                    {
-                        JumpAction();
-                        doubleJumpCounter = 0;
-                        lastJumpTime = -1f;
-                    }
+                {
+                    JumpAction();
+                    doubleJumpCounter = 0;
+                    lastJumpTime = -1f;
+                }
 
             }
             //Конец кода на прыжок
@@ -130,9 +133,6 @@ public class PlayerMove : MonoBehaviour
 
     private void DashAction()
     {
-        //Vector2 dashDuraction = CurrentMove != Vector2.zero ? CurrentMove.normalized : Vector2.right;
-        //rb.linearVelocity = dashDuraction * dashPower;
-
         rb.linearVelocity = (CurrentMove != Vector2.zero ? CurrentMove.normalized : Vector2.right) * dashPower;
     }
 }
