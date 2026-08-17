@@ -13,22 +13,26 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private float speed = 1f;
     [SerializeField] private float jumpPower = 1f;
     [SerializeField] private float dashPower = 1f;
-    [SerializeField] private float dashSensitivity = 1f;
+    [SerializeField] private float dashSensitivity = 0.17f;
     [SerializeField] private float dashCooldown = 1f;
+    [SerializeField] private float dashDuration = 0.3f;
     [Header("Проверка на приземление")]
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckRadius = 0.2f;
     [SerializeField] private LayerMask groundLayer;
 
-    private Vector2 CurrentMove;
+    private AbilityManager abilityManager;
+    private Rigidbody2D rb;
     private float lastGroundTime = -1f;
     private float lastJumpTime = -1f;
-    private float lastDashTime = -1f;
-    private float dashCooldownBuffer = -1f;
-    private Rigidbody2D rb;
-    private bool isOnGround;
     private int doubleJumpCounter;
-    private AbilityManager abilityManager;
+    private bool isOnGround;
+    private float lastDashTime = -1f;
+    private float dashTimer;
+    private float dashCooldownTimer;
+
+    public Vector2 CurrentMove { get; private set; }
+    public Vector2 CurrentFacing { get; private set; }
 
     private void OnEnable()
     {
@@ -48,13 +52,11 @@ public class PlayerMove : MonoBehaviour
         abilityManager = GetComponent<AbilityManager>();
     }
 
-    void Start()
-    {
-
-    }
-
     void Update()
     {
+        if (Movement.action.ReadValue<Vector2>() == Vector2.zero)
+            CurrentFacing = CurrentMove;
+
         CurrentMove = Movement.action.ReadValue<Vector2>();
 
         if (Dash.action.WasPressedThisFrame())
@@ -70,62 +72,67 @@ public class PlayerMove : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.linearVelocity = new Vector2(CurrentMove.x * speed * 5, rb.linearVelocity.y);
-
-        isOnGround = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
-
-        if (isOnGround)
+        if (dashTimer > 0f)
         {
-            lastGroundTime = Time.fixedTime;
-            doubleJumpCounter = 1;
-        }
-
-        bool isJumping = Time.fixedTime - lastJumpTime <= jumpSensitivity;
-        bool coyoteJump = isOnGround || (Time.fixedTime - lastGroundTime <= coyoteTime);
-
-        if (isJumping)
-        {
-            if (coyoteJump)
+            dashTimer -= Time.fixedDeltaTime;
+            if (dashTimer <= 0f)
             {
-                JumpAction();
-                lastJumpTime = -1f;
-                lastGroundTime = -1f;
+                rb.gravityScale = 1f;
+                rb.linearVelocity = Vector2.zero;
             }
-            else
+        }
+        else
+        {
+            dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - Time.fixedDeltaTime);
+
+            //Код на ходьбу
+            rb.linearVelocity = new Vector2(CurrentMove.x * speed * 5, rb.linearVelocity.y);
+
+            //Код на прыжок (там вместе с двойным прыжком)
+            isOnGround = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+
+            if (isOnGround)
             {
-                if ((doubleJumpCounter > 0) && abilityManager.DoubleJump)
+                lastGroundTime = Time.fixedTime;
+                doubleJumpCounter = 1;
+            }
+
+            if (Time.time - lastJumpTime <= jumpSensitivity) //прыгает он сейчас или нет
+            {
+                if (isOnGround || (Time.fixedTime - lastGroundTime <= coyoteTime))//срабатывает только если игрок на земле или если небольшая задержка после прыжка не просрочлась
                 {
                     JumpAction();
-                    doubleJumpCounter = 0;
                     lastJumpTime = -1f;
+                    lastGroundTime = -1f;
                 }
+                else if ((doubleJumpCounter > 0) && abilityManager.DoubleJump)//сработает только после первого прыжка и если есть возможность на второй доп. прыжок
+                    {
+                        JumpAction();
+                        doubleJumpCounter = 0;
+                        lastJumpTime = -1f;
+                    }
+
+            }
+            //Конец кода на прыжок
+
+            if (abilityManager.Dash && Time.time - lastDashTime <= dashSensitivity && dashCooldownTimer == 0)
+            {
+                rb.gravityScale = 0f;
+                DashAction();
+                dashTimer = dashDuration;
+                dashCooldownTimer = dashCooldown;
+                lastDashTime = -1f;
             }
         }
-
-        bool isDashing = Time.fixedTime - lastDashTime <= dashSensitivity;
-
-        if (dashCooldownBuffer > 0)
-        {
-            dashCooldownBuffer -= Time.fixedDeltaTime;
-            isDashing = false;
-        }
-
-        if (isDashing && dashCooldownBuffer <= 0)
-        {
-            DashAction();
-            lastDashTime = -1f;
-            dashCooldownBuffer = dashCooldown;
-        }
-
-
     }
 
     private void JumpAction() => rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower * 5);
 
     private void DashAction()
     {
-        rb.gravityScale = 0f;
-        rb.linearVelocity = new Vector2(CurrentMove.x * dashPower, CurrentMove.y * dashPower);
-        rb.gravityScale = 1f;
+        //Vector2 dashDuraction = CurrentMove != Vector2.zero ? CurrentMove.normalized : Vector2.right;
+        //rb.linearVelocity = dashDuraction * dashPower;
+
+        rb.linearVelocity = (CurrentMove != Vector2.zero ? CurrentMove.normalized : Vector2.right) * dashPower;
     }
 }
