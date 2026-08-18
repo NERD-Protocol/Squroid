@@ -21,6 +21,9 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private float groundCheckRadius = 0.2f;
     [SerializeField] private LayerMask groundLayer;
 
+    [Header("Управление моделью")]
+    [SerializeField] private Transform model;
+
     private AbilityManager abilityManager;
     private Rigidbody2D rb;
     private float lastGroundTime = -1f;
@@ -59,7 +62,7 @@ public class PlayerMove : MonoBehaviour
 
         if (!SideLock && CurrentMove.x != 0f)
         {
-            transform.localScale = new Vector3((CurrentMove.x > 0 ? 1f : -1f), 1f, 1f);
+            model.transform.localScale = new Vector3((CurrentMove.x > 0 ? 1f : -1f), 1f, 1f);
         }
 
         if (Dash.action.WasPressedThisFrame())

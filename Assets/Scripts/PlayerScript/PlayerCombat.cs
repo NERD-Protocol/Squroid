@@ -10,14 +10,24 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private TrailRenderer swingTrail;
     [SerializeField] private Transform sideHitBox;
     [SerializeField] private Transform upwardsHitBox;
+    [SerializeField] private Transform gunPivot;
+    [SerializeField] private Transform gun;
 
     [Header("Управление")]
     [SerializeField] private InputActionReference attackAction;
+    [SerializeField] private InputActionReference fireAction;
 
     [Header("Настройки характеристик")]
     [SerializeField] private float attackSpeed = 1f;
     [SerializeField] private float attackSensitivity = 0.17f;
-    public float batonDamage { get; private set; }
+    [SerializeField] private float aimSpeed = 2000f;
+    [SerializeField] private float recoilReturnSpeed = 1f;
+    [SerializeField] private float maxRecoil = 1f;
+    [SerializeField] private float fireSensitivity = 0.17f;
+    [SerializeField] private float fireSpeed = 1f;
+    [SerializeField] private float fireCooldown = 1f;
+    public float FireDamage { get; private set; }
+    public float BatonDamage { get; private set; }
 
     [Header("Настройки замаха удара влево\\вправо")]
     [SerializeField, Range(0f, 0.45f)] private float windUpSide = 0.45f;
@@ -35,12 +45,17 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField, Range(-180f, 180f)] private float swingMidRotationUpwards = -140f;
     [SerializeField, Range(-180f, 180f)] private float breakDownRotationUpwards = -180f;
 
-
+    private AbilityManager abilityManager;
     private PlayerMove playerMove;
     private float lastAttackBatonTime = -1f;
     private float attackTime;
     private bool isAttacking;
     private bool isAttackingUpwards;
+    private float currentAngle;
+    private float recoil;
+    private Vector3 localPos;
+    private float lastFireTime = -1f;
+    private float fireTime;
 
     private void OnEnable()
     {
@@ -53,15 +68,35 @@ public class PlayerCombat : MonoBehaviour
 
     private void Awake()
     {
+        abilityManager = GetComponent<AbilityManager>();
         playerMove = GetComponent<PlayerMove>();
         playerCombat = this;
     }
 
     private void Update()
     {
+        if (abilityManager.Firing)
+        {
+            Vector2 mouseCurPos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            Vector2 direction = (mouseCurPos - (Vector2)gunPivot.position).normalized;
+            float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+            currentAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, aimSpeed * Time.deltaTime);
+            gunPivot.localRotation = Quaternion.Euler(0, 0, currentAngle);
+
+            gun.localScale = new Vector3(1f, Mathf.Abs(currentAngle) > 90f ? -1f : 1f, 1f);
+
+            recoil = Mathf.MoveTowards(recoil, 0f, recoilReturnSpeed * Time.deltaTime);
+            gun.localPosition = localPos + new Vector3(-recoil + 0.819f, 0f, 0f);
+        }
+
         if (attackAction.action.WasPressedThisFrame())
         {
             lastAttackBatonTime = Time.time;
+        }
+        if (attackAction.action.WasPressedThisFrame())
+        {
+            lastFireTime = Time.time;
         }
     }
 
@@ -99,9 +134,25 @@ public class PlayerCombat : MonoBehaviour
         {
             AttackAction();
         }
-        if(isAttackingUpwards)
+        if (isAttackingUpwards)
         {
             UpAttackAction();
+        }
+
+
+        if (fireTime > 0)
+        {
+            fireTime -= Time.fixedDeltaTime * fireSpeed;
+            if (fireTime <= 0)
+            {
+                gun.gameObject.SetActive(false);
+            }
+        }
+        else if (Time.time - lastFireTime <= fireSensitivity)
+        {
+            lastFireTime = -1f;
+            fireTime = fireCooldown;
+            FireAttack();
         }
     }
 
@@ -204,5 +255,10 @@ public class PlayerCombat : MonoBehaviour
         posBuf.y = 0.1f;
         baton.localPosition = posBuf;
         baton.localRotation = Quaternion.identity;
+    }
+    private void FireAttack()
+    {
+        gun.gameObject.SetActive(true);
+        recoil = maxRecoil;
     }
 }
