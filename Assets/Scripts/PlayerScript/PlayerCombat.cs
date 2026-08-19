@@ -17,17 +17,25 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private InputActionReference attackAction;
     [SerializeField] private InputActionReference fireAction;
 
-    [Header("Настройки характеристик")]
+    [Header("Настройки удара")]
     [SerializeField] private float attackSpeed = 1f;
     [SerializeField] private float attackSensitivity = 0.17f;
-    [SerializeField] private float aimSpeed = 2000f;
-    [SerializeField] private float recoilReturnSpeed = 1f;
-    [SerializeField] private float maxRecoil = 1f;
-    [SerializeField] private float fireSensitivity = 0.17f;
-    [SerializeField] private float fireSpeed = 1f;
+    public float BatonDamage { get; private set; } = 1f;
+
+    [Header("Настройки выстрела")]
+    [SerializeField] private float timeBeforeShoot = 0.3f;
     [SerializeField] private float fireCooldown = 1f;
-    public float FireDamage { get; private set; }
-    public float BatonDamage { get; private set; }
+    [SerializeField] private float aimSpeed = 4.12f;
+    [SerializeField] private float recoilSpeed = 5.12f;
+    public float FireDamage { get; private set; } = 1f;
+
+    [Header("Настройка анимации выстрела")]
+    [SerializeField] private float startShootAngle = 47.7f;
+    [SerializeField] private float startShootPosY = -0.27f;
+    [SerializeField] private float startShootPosX = -0.95f;
+    [SerializeField] private float recoilAngle = 61.4f;
+    [SerializeField] private float recoilX = 0.94f;
+    [SerializeField] private float recoilY = -0.22f;
 
     [Header("Настройки замаха удара влево\\вправо")]
     [SerializeField, Range(0f, 0.45f)] private float windUpSide = 0.45f;
@@ -45,6 +53,8 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField, Range(-180f, 180f)] private float swingMidRotationUpwards = -140f;
     [SerializeField, Range(-180f, 180f)] private float breakDownRotationUpwards = -180f;
 
+    private enum ShootStates { Hidden, Aim, Fire, Wait };
+    private ShootStates shootState = ShootStates.Hidden;
     private AbilityManager abilityManager;
     private PlayerMove playerMove;
     private float lastAttackBatonTime = -1f;
@@ -52,10 +62,10 @@ public class PlayerCombat : MonoBehaviour
     private bool isAttacking;
     private bool isAttackingUpwards;
     private float currentAngle;
-    private float recoil;
-    private Vector3 localPos;
-    private float lastFireTime = -1f;
+    private float aimStartAngle;
+    private Vector3 baseLocalPos;
     private float fireTime;
+    private float fireTimeCooldown;
 
     private void OnEnable()
     {
@@ -70,34 +80,17 @@ public class PlayerCombat : MonoBehaviour
     {
         abilityManager = GetComponent<AbilityManager>();
         playerMove = GetComponent<PlayerMove>();
+        baseLocalPos = gun.localPosition;
         playerCombat = this;
     }
 
     private void Update()
     {
-        if (abilityManager.Firing)
-        {
-            Vector2 mouseCurPos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-            Vector2 direction = (mouseCurPos - (Vector2)gunPivot.position).normalized;
-            float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-            currentAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, aimSpeed * Time.deltaTime);
-            gunPivot.localRotation = Quaternion.Euler(0, 0, currentAngle);
-
-            gun.localScale = new Vector3(1f, Mathf.Abs(currentAngle) > 90f ? -1f : 1f, 1f);
-
-            recoil = Mathf.MoveTowards(recoil, 0f, recoilReturnSpeed * Time.deltaTime);
-            gun.localPosition = localPos + new Vector3(-recoil + 0.819f, 0f, 0f);
-        }
-
         if (attackAction.action.WasPressedThisFrame())
         {
             lastAttackBatonTime = Time.time;
         }
-        if (attackAction.action.WasPressedThisFrame())
-        {
-            lastFireTime = Time.time;
-        }
+        FireAction();
     }
 
     private void FixedUpdate()
@@ -113,7 +106,7 @@ public class PlayerCombat : MonoBehaviour
                 playerMove.SideLock = false;
             }
         }
-        else if (Time.time - lastAttackBatonTime <= attackSensitivity && playerMove.CurrentMove.normalized.y == 1f)
+        else if (Time.time - lastAttackBatonTime <= attackSensitivity && playerMove.CurrentMove.normalized.y != 0f)
         {
             attackTime = 1f;
             swingTrail.Clear();
@@ -137,22 +130,6 @@ public class PlayerCombat : MonoBehaviour
         if (isAttackingUpwards)
         {
             UpAttackAction();
-        }
-
-
-        if (fireTime > 0)
-        {
-            fireTime -= Time.fixedDeltaTime * fireSpeed;
-            if (fireTime <= 0)
-            {
-                gun.gameObject.SetActive(false);
-            }
-        }
-        else if (Time.time - lastFireTime <= fireSensitivity)
-        {
-            lastFireTime = -1f;
-            fireTime = fireCooldown;
-            FireAttack();
         }
     }
 
@@ -256,9 +233,89 @@ public class PlayerCombat : MonoBehaviour
         baton.localPosition = posBuf;
         baton.localRotation = Quaternion.identity;
     }
-    private void FireAttack()
+    private void FireAction()
     {
-        gun.gameObject.SetActive(true);
-        recoil = maxRecoil;
+        if (!abilityManager.Firing) return;
+
+        Vector2 mouseCurPos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        float mouseAngle = Mathf.Atan2(mouseCurPos.y - gunPivot.position.y, mouseCurPos.x - gunPivot.position.x) * Mathf.Rad2Deg;
+
+        fireTimeCooldown = Mathf.Max(0f, fireTimeCooldown - Time.deltaTime);
+
+        switch (shootState)
+        {
+            case ShootStates.Hidden:
+                {
+                    if (fireAction.action.WasPressedThisFrame() && fireTimeCooldown == 0)
+                    {
+                        shootState = ShootStates.Aim;
+                        fireTime = 1f;
+                        aimStartAngle = mouseAngle - startShootAngle * checkSide(mouseAngle);
+                        currentAngle = aimStartAngle;
+                        gun.gameObject.SetActive(true);
+                        gunPivot.localRotation = Quaternion.Euler(0f, 0f, currentAngle);
+                        gun.localPosition = Vector3.zero;
+                        FlipGun();
+                    }
+                    break;
+                }
+            case ShootStates.Aim:
+                {
+                    fireTime -= Time.deltaTime * aimSpeed;
+                    float buf = 1f - fireTime;
+                    float easeInBuf = Mathf.Pow(buf, 2f);
+
+                    currentAngle = Mathf.Lerp(aimStartAngle, mouseAngle, easeInBuf);
+                    gunPivot.localRotation = Quaternion.Euler(0f, 0f, currentAngle);
+                    gun.localPosition = Vector3.Lerp(new Vector3(0.819f + startShootPosX, startShootPosY), baseLocalPos, easeInBuf);
+                    FlipGun();
+
+                    if (buf >= 1f)
+                    {
+                        fireTime = timeBeforeShoot;
+                        shootState = ShootStates.Wait;
+                    }
+                    break;
+                }
+
+            case ShootStates.Wait:
+                {
+                    fireTime -= Time.deltaTime;
+                    float buf = timeBeforeShoot - fireTime;
+
+                    if (buf >= timeBeforeShoot)
+                    {
+                        //сюда нужно впихнуть метод выстрела
+                        fireTime = 1f;
+                        shootState = ShootStates.Fire;
+                    }
+                    break;
+                }
+
+            case ShootStates.Fire:
+                {
+                    fireTime -= Time.deltaTime * recoilSpeed;
+                    float buf = 1f - fireTime;
+                    float easeOutBuf = 1f - Mathf.Pow(1f - buf, 3f);
+
+                    gun.localPosition = baseLocalPos + new Vector3(-1f * recoilX * easeOutBuf, -1f * recoilY * easeOutBuf);
+                    gunPivot.localRotation = Quaternion.Euler(0, 0, currentAngle + recoilAngle * easeOutBuf * checkSide(currentAngle));
+
+                    if (easeOutBuf >= 1f)
+                    {
+                        gun.gameObject.SetActive(false);
+                        shootState = ShootStates.Hidden;
+                        fireTimeCooldown = fireCooldown;
+                    }
+                    break;
+                }
+        }
+    }
+    private float checkSide(float angle) => Mathf.Abs(angle) > 90f ? -1f : 1f;
+    private void FlipGun()
+    {
+        Vector3 buf = gun.localScale;
+        buf.y = Mathf.Abs(currentAngle) > 90f ? -1f : 1f;
+        gun.localScale = buf;
     }
 }
