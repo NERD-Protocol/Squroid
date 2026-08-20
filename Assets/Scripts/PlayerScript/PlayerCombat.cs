@@ -55,6 +55,7 @@ public class PlayerCombat : MonoBehaviour
 
     private enum ShootStates { Hidden, Aim, Fire, Wait };
     private ShootStates shootState = ShootStates.Hidden;
+    private ShootScript shootScript;
     private AbilityManager abilityManager;
     private PlayerMove playerMove;
     private float lastAttackBatonTime = -1f;
@@ -80,6 +81,7 @@ public class PlayerCombat : MonoBehaviour
     {
         abilityManager = GetComponent<AbilityManager>();
         playerMove = GetComponent<PlayerMove>();
+        shootScript = GetComponent<ShootScript>();
         baseLocalPos = gun.localPosition;
         playerCombat = this;
     }
@@ -285,7 +287,7 @@ public class PlayerCombat : MonoBehaviour
 
                     if (buf >= timeBeforeShoot)
                     {
-                        //сюда нужно впихнуть метод выстрела
+                        shootScript.Shoot();
                         fireTime = 1f;
                         shootState = ShootStates.Fire;
                     }
