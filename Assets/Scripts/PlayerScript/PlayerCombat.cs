@@ -20,14 +20,14 @@ public class PlayerCombat : MonoBehaviour
     [Header("Настройки удара")]
     [SerializeField] private float attackSpeed = 1f;
     [SerializeField] private float attackSensitivity = 0.17f;
-    public float BatonDamage { get; private set; } = 1f;
+    public int BatonDamage { get; private set; } = 2;
 
     [Header("Настройки выстрела")]
     [SerializeField] private float timeBeforeShoot = 0.3f;
     [SerializeField] private float fireCooldown = 1f;
     [SerializeField] private float aimSpeed = 4.12f;
     [SerializeField] private float recoilSpeed = 5.12f;
-    public float FireDamage { get; private set; } = 1f;
+    public float FireDamage { get; private set; } = 3;
 
     [Header("Настройка анимации выстрела")]
     [SerializeField] private float startShootAngle = 47.7f;

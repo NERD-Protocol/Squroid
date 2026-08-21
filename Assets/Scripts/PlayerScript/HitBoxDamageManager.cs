@@ -3,9 +3,19 @@ using UnityEngine;
 
 public class HitBoxDamageManager : MonoBehaviour
 {
-    [SerializeField] private int damage = 1;
     [SerializeField] LayerMask layerMask;
     private HashSet<GameObject> uniqueObjects = new();
+
+    private BoxCollider2D hitBox;
+    private ContactFilter2D filter;
+    private readonly Collider2D[] result = new Collider2D[8];
+
+    private void Awake()
+    {
+        hitBox = GetComponent<BoxCollider2D>();
+        filter.SetLayerMask(layerMask);
+        filter.useTriggers = true;
+    }
 
 
     private void OnEnable()
@@ -13,10 +23,18 @@ public class HitBoxDamageManager : MonoBehaviour
         uniqueObjects.Clear();
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void FixedUpdate()
     {
-        if ((layerMask.value & (1 << collision.gameObject.layer)) == 0 || !uniqueObjects.Add(collision.gameObject))
-            return;
-        collision.GetComponent<IDamageble>()?.TakeDamage(damage);
+        int count = hitBox.Overlap(filter, result);
+        for (int i = 0; i < count; i++)
+        {
+            Hit(result[i].gameObject);
+        }
+
+    }
+    private void Hit(GameObject collision)
+    {
+        if (uniqueObjects.Add(collision.gameObject))
+            collision.GetComponent<IDamageble>()?.TakeDamage(PlayerCombat.playerCombat.BatonDamage);
     }
 }
