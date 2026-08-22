@@ -3,7 +3,6 @@ using UnityEngine;
 public class ShootScript : MonoBehaviour
 {
     [Header("Основные настройки")]
-    [SerializeField] private Transform muzzle;
     [SerializeField] private GameObject beamPrefab;
     [SerializeField] private GameObject particlePrefab;
     [SerializeField] private float maxRange = 20f;
@@ -23,20 +22,20 @@ public class ShootScript : MonoBehaviour
         cooldownTime = Mathf.Max(0f, cooldownTime - Time.deltaTime);
     }
 
-    public void Shoot()
+    public void Shoot(Transform direction)
     {
         if (cooldownTime > 0)
             return;
 
-        Vector2 origin = muzzle.position;
-        Vector2 dir = muzzle.right;
+        Vector2 origin = direction.position;
+        Vector2 dir = direction.right;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
-        RaycastHit2D hit = Physics2D.Raycast(origin, muzzle.right, maxRange, hitMask);
+        RaycastHit2D hit = Physics2D.Raycast(origin, direction.right, maxRange, hitMask);
 
         float dist = hit.collider != null ? hit.distance : maxRange;
 
-        Vector2 mid = origin + (Vector2)muzzle.right * (dist / 2);
+        Vector2 mid = origin + (Vector2)direction.right * (dist / 2);
         GameObject beam = Instantiate(beamPrefab, mid, Quaternion.Euler(0f, 0f, angle));
         beam.transform.localScale = new Vector3(dist, beamThick, 1f);
         beam.GetComponent<BeamScript>()?.Init(damage, lifeTime, hitMask);

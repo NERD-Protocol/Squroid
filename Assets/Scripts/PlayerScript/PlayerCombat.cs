@@ -12,6 +12,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private Transform upwardsHitBox;
     [SerializeField] private Transform gunPivot;
     [SerializeField] private Transform gun;
+    [SerializeField] private Transform shootPoint;//////
 
     [Header("Управление")]
     [SerializeField] private InputActionReference attackAction;
@@ -287,7 +288,7 @@ public class PlayerCombat : MonoBehaviour
 
                     if (buf >= timeBeforeShoot)
                     {
-                        shootScript.Shoot();
+                        shootScript.Shoot(shootPoint);
                         fireTime = 1f;
                         shootState = ShootStates.Fire;
                     }
