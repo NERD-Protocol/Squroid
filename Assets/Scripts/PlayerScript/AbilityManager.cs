@@ -14,7 +14,7 @@ public class AbilityManager : MonoBehaviour
     {
         //Debug
         //По умолчанию со старта false
-        DoubleJump = true;
+        DoubleJump = false;
         Dash = true;
         Firing = true;
     }

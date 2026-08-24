@@ -7,19 +7,33 @@ public class BeamScript : MonoBehaviour
     private float lifeTime;
     private int hitMask;
     private readonly HashSet<GameObject> uniqueObjects = new();
+    private float currentTime;
+    private float startThick;
+
 
     public void Init(int damage, float lifeTime, int hitMask)
     {
         this.damage = damage;
         this.lifeTime = lifeTime;
         this.hitMask = hitMask;
+        startThick = transform.localScale.y;
     }
 
     void Update()
     {
-        lifeTime -= Time.deltaTime;
-        if (lifeTime <= 0)
+        currentTime += Time.deltaTime;
+        if (currentTime >= lifeTime)
+        {
             Destroy(gameObject);
+            return;
+        }
+
+        float t = currentTime / lifeTime;
+        float easeOut = Mathf.Pow(1f - t, 2);
+
+        Vector2 bufScale = transform.localScale;
+        bufScale.y = Mathf.Lerp(0f, startThick, easeOut);
+        transform.localScale = bufScale;
     }
     private void OnTriggerEnter2D (Collider2D collision)
     {
