@@ -33,7 +33,8 @@ public class PlayerMove : MonoBehaviour
     private float lastDashTime = -1f;
     private float dashTimer;
     private float dashCooldownTimer;
-
+    private bool touchingWall;
+    private Vector2 normalMap;
     public Vector2 CurrentMove { get; private set; }
     public int Side { get; private set; } = 1;
     public bool SideLock { get; set; } = false;
@@ -78,6 +79,8 @@ public class PlayerMove : MonoBehaviour
 
     private void FixedUpdate()
     {
+
+
         if (dashTimer > 0f)
         {
             dashTimer -= Time.fixedDeltaTime;
@@ -93,6 +96,17 @@ public class PlayerMove : MonoBehaviour
 
             //Код на ходьбу
             rb.linearVelocity = new Vector2(CurrentMove.x * speed * 5, rb.linearVelocity.y);
+
+            if (touchingWall && !isOnGround)
+            {
+                Vector2 velocity = rb.linearVelocity;
+                float wallNormal = Vector2.Dot(velocity, normalMap);
+                if (wallNormal < 0f)
+                {
+                    velocity -= wallNormal * normalMap;
+                    rb.linearVelocity = velocity;
+                }
+            }
 
             //Код на прыжок (там вместе с двойным прыжком)
             isOnGround = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
@@ -130,6 +144,7 @@ public class PlayerMove : MonoBehaviour
                 lastDashTime = -1f;
             }
         }
+        touchingWall = false;
     }
 
     private void JumpAction() => rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower * 5);
@@ -137,5 +152,16 @@ public class PlayerMove : MonoBehaviour
     private void DashAction()
     {
         rb.linearVelocity = (CurrentMove != Vector2.zero ? CurrentMove.normalized : Vector2.right) * dashPower;
+    }
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            if (Mathf.Abs(contact.normal.x) > 0.5f)
+            {
+                touchingWall = true;
+                normalMap = contact.normal;
+            }
+        }
     }
 }
