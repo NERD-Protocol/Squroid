@@ -121,7 +121,7 @@ public class GunManager : MonoBehaviour
     {
 
         float t = 1f - shootTime;
-        float easingBuf = 1f - (1f - t) * (1f - t);
+        float easingBuf = 1f - Mathf.Pow(1f - t ,2);
 
         Vector2 buf = Vector2.one;
         buf *= Mathf.Lerp(baseStarScale.x, minScaleStar, easingBuf);

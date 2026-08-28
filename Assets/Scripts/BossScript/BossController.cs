@@ -1,23 +1,32 @@
+using System;
 using UnityEngine;
 
 public class BossController : MonoBehaviour, IDamageble
 {
+    static public event Action FirstBossDeath;
+
     [Header("Привязка к объектам")]
+    [SerializeField] private Transform bossHitBox;
     [SerializeField] private Transform helicopterModel;
+    [SerializeField] private Transform propeller;
     [SerializeField] private Transform[] positionsA;
     [SerializeField] private Transform[] positionsB;
     [SerializeField] private Transform[] recoveryPoints;
+    [SerializeField] private Transform[] deathPoints;
+    [SerializeField] private OpenCeilScript openCeilScript;
 
     [Header("Настройки визуала")]
     [SerializeField] private float maxFlyAmplitude = 0.5f;
     [SerializeField] private float flyFriquency = 1f;
     [SerializeField] private float anglePerSpeed = 1.5f;
     [SerializeField] private float maxAngle = 50f;
+    [SerializeField] private float propellerSpinFriquency = 10f;
 
     [Header("Настройки полёта")]
     [SerializeField] private float maxFlySpeed = 6f;
     [SerializeField] private float landDuraction = 4f;
     [SerializeField] private float steerAccel = 10f;
+    [SerializeField] private float hitBoxGrace = 0.7f;
 
     [Header("Настройки первой атаки")]
     [SerializeField] private float distanceToChangePointFA = 2f; //FA - First Attack
@@ -31,6 +40,11 @@ public class BossController : MonoBehaviour, IDamageble
     [SerializeField] private float secondAttackMaxFlySpeed = 6f;
     [SerializeField] private float secondAttackSteerAccel = 40f;
 
+    [Header("Настройки скорости и агрессивности выстрелов")]
+    [SerializeField] private float firstAttackFireSpeed = 1.2f;
+    [SerializeField] private float secondAttackFireSpeed = 0.7f;
+    [SerializeField] private float changeAgressiveAfterHit = 0.1f;
+
     public enum BossStates { Wait, Fight, Recovery, Death }
     public BossStates State { get; private set; }
 
@@ -42,26 +56,35 @@ public class BossController : MonoBehaviour, IDamageble
     private Transform[] currentPoints;
     private Vector2 flyVelocity;
     private bool isOnUpPosition;
-    private bool isLanded;
+    public bool isLanded { get; private set; }
+    public float angleOnMove { get; private set; }
     private bool firstEncounter = false;
     private Vector2 baseModelPos;
+    private float hitBoxTimer;
+    private float currentAgressiveChange = 0f;
+    private bool isDead = false;
 
     public void TakeDamage(int damage)
     {
+        if (State == BossStates.Death) return;
         if (isLanded)
         {
             health--;
             Debug.Log("Я босс и я получил пизды");
+            currentAgressiveChange += changeAgressiveAfterHit;
             if (health == 0)
             {
                 State = BossStates.Death;
+                AttackPattern = 0;
             }
             else
             {
-                SetPositions(positionsA);
+                SetPositions(positionsA, firstAttackFireSpeed + currentAgressiveChange);
                 stateTimer = firstAttackDuration;
-                currentSteerAccel = firstAttackSteerAccel;
+                currentFlySpeed = firstAttackMaxFlySpeed + currentAgressiveChange * 5f;
+                currentSteerAccel = firstAttackSteerAccel + currentAgressiveChange * 5f;
                 isLanded = false;
+                hitBoxTimer = hitBoxGrace;
             }
         }
 
@@ -69,12 +92,13 @@ public class BossController : MonoBehaviour, IDamageble
 
     public void ActivateBossFight()
     {
-        SetPositions(positionsA);
+        SetPositions(positionsA, firstAttackFireSpeed + currentAgressiveChange);
         stateTimer = firstAttackDuration;
-        currentFlySpeed = 20f;
-        currentSteerAccel = firstAttackSteerAccel;
+        currentFlySpeed = 15f;
+        currentSteerAccel = firstAttackSteerAccel + currentAgressiveChange * 5f;
         isOnUpPosition = false;
         firstEncounter = true;
+        hitBoxTimer = hitBoxGrace;
     }
 
     private void Awake()
@@ -83,14 +107,15 @@ public class BossController : MonoBehaviour, IDamageble
         baseModelPos = helicopterModel.localPosition;
     }
 
-    private void SetPositions(Transform[] pos)
+    private void SetPositions(Transform[] pos, float friquency)
     {
         currentPoints = pos;
         AttackPattern = 0;
         State = BossStates.Fight;
+        GunController.ChangeFriquencyShoot(friquency);
     }
 
-    private void SteerTo(Vector2 target, float speed, float stopRadius )
+    private void SteerTo(Vector2 target, float speed, float stopRadius)
     {
         Vector2 toTarget = target - (Vector2)transform.position;
         float range = toTarget.magnitude;
@@ -108,6 +133,9 @@ public class BossController : MonoBehaviour, IDamageble
 
     private void Update()
     {
+        hitBoxTimer = Mathf.Max(0f, hitBoxTimer - Time.deltaTime);
+        bossHitBox.gameObject.SetActive(!isLanded && hitBoxTimer <= 0 && !(State == BossStates.Death));
+
         switch (State)
         {
             case BossStates.Fight:
@@ -118,10 +146,10 @@ public class BossController : MonoBehaviour, IDamageble
                     {
                         if (currentPoints == positionsA)
                         {
-                            SetPositions(positionsB);
+                            SetPositions(positionsB, secondAttackFireSpeed + currentAgressiveChange);
                             stateTimer = secondAttackDuration;
-                            currentFlySpeed = secondAttackMaxFlySpeed;
-                            currentSteerAccel = secondAttackSteerAccel;
+                            currentFlySpeed = secondAttackMaxFlySpeed + currentAgressiveChange * 10f;
+                            currentSteerAccel = secondAttackSteerAccel + currentAgressiveChange * 10f;
                         }
                         else
                         {
@@ -140,10 +168,11 @@ public class BossController : MonoBehaviour, IDamageble
 
                     if (stateTimer < 0 && isLanded)
                     {
-                        SetPositions(positionsA);
-                        currentFlySpeed = firstAttackMaxFlySpeed;
-                        currentSteerAccel = firstAttackSteerAccel;
+                        SetPositions(positionsA, firstAttackFireSpeed + currentAgressiveChange);
+                        currentFlySpeed = firstAttackMaxFlySpeed + currentAgressiveChange * 5f;
+                        currentSteerAccel = firstAttackSteerAccel + currentAgressiveChange * 5f;
                         isLanded = false;
+                        hitBoxTimer = hitBoxGrace;
                     }
                     break;
                 }
@@ -159,6 +188,8 @@ public class BossController : MonoBehaviour, IDamageble
         {
             ModelVisualMove();
         }
+        ModelVisualRotate();
+        SpinPropeller();
     }
     private void FlyOnPoints()
     {
@@ -185,6 +216,7 @@ public class BossController : MonoBehaviour, IDamageble
                 flyVelocity = Vector2.zero;
                 stateTimer = landDuraction;
                 isLanded = true;
+                bossHitBox.gameObject.SetActive(true);
             }
         }
         else
@@ -194,7 +226,7 @@ public class BossController : MonoBehaviour, IDamageble
             if (Vector2.Distance(transform.position, recoveryPoints[0].position) < 0.5f)
             {
                 isOnUpPosition = true;
-                currentPoints = new[] { recoveryPoints[Random.Range(1, recoveryPoints.Length)] };
+                currentPoints = new[] { recoveryPoints[UnityEngine.Random.Range(1, recoveryPoints.Length)] };
                 AttackPattern = 0;
             }
         }
@@ -204,14 +236,48 @@ public class BossController : MonoBehaviour, IDamageble
     private void ModelVisualMove()
     {
         float flying = Mathf.Sin(Time.time * flyFriquency) * maxFlyAmplitude;
-        float angleOnMove = Mathf.Clamp(flyVelocity.x * anglePerSpeed, -maxAngle, maxAngle);
-
         helicopterModel.localPosition = baseModelPos + Vector2.up * flying;
+    }
+
+    private void SpinPropeller()
+    {
+        float propellerSpin = Mathf.Sin(Time.time * propellerSpinFriquency);
+
+        Vector2 buf = propeller.localScale;
+        buf.x = propellerSpin;
+        propeller.localScale = buf;
+    }
+
+    private void ModelVisualRotate()
+    {
+        angleOnMove = Mathf.Clamp(flyVelocity.x * anglePerSpeed, -maxAngle, maxAngle);
         helicopterModel.localRotation = Quaternion.Euler(0, 0, -angleOnMove);
     }
 
     private void Death()
     {
         Debug.Log("Я босс и я умер");
+
+        Vector2 position = deathPoints[AttackPattern].position;
+        if (AttackPattern != 0)
+        {
+            SteerTo(position, 30, 0f);
+            if(Vector2.Distance(transform.position, position) < 2f && !isDead)
+            {
+                FirstBossDeath.Invoke();
+                isDead = true;
+            }
+        }
+        else
+        {
+            if (Vector2.Distance(transform.position, position) < 0.5f)
+            {
+                AttackPattern++;
+                openCeilScript.ChangePositions();
+            }
+            SteerTo(position, 20f, 1f);
+        }
+
+
     }
 }
