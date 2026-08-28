@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class FlyDashManager : MonoBehaviour
@@ -10,6 +11,10 @@ public class FlyDashManager : MonoBehaviour
     [SerializeField] private float dashTime = 1f;
     [SerializeField] private float prepareTime = 0.3f;
     [SerializeField] private float stillTime = 4f;
+    [Header("Настройки анимации полёта")]
+    [SerializeField] private Transform model;
+    [SerializeField] private float flyingAmplitude = 1f;
+    [SerializeField] private float flyingFriquency = 2f;
 
     private EnemyVision vision;
     private enum AttackStates { Idle, Prepare, Dash };
@@ -34,12 +39,14 @@ public class FlyDashManager : MonoBehaviour
         {
             case AttackStates.Idle:
                 {
+                    FlyingAnimation();
                     if (stateTimer <= 0f && vision.SeePlayer(player, maxRange))
                     {
                         direction = (player.position - transform.position).normalized;
                         stateTimer = prepareTime;
                         state = AttackStates.Prepare;
                         rb.AddForce(-direction * prepareForce, ForceMode2D.Impulse);
+                        model.localPosition = Vector2.zero;
                     }
                     break;
                 }
@@ -65,5 +72,10 @@ public class FlyDashManager : MonoBehaviour
                 }
         }
 
+    }
+    private void FlyingAnimation()
+    {
+        float flying = Mathf.Sin(Time.time * flyingFriquency) * flyingAmplitude;
+        model.localPosition = Vector2.zero + Vector2.up * flying;
     }
 }

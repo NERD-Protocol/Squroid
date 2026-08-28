@@ -9,7 +9,6 @@ public class GunController : MonoBehaviour
     [SerializeField] private Transform star;
     [SerializeField] private BossController bossController;
     [Header("Настройки стрельбы")]
-    [SerializeField] private float maxRange = 30f;
     [SerializeField] private float aimRotateSpeed = 20f;
     [SerializeField] private float idleRotateSpeed = 180f;
     [SerializeField] private float aimTime = 0.4f;

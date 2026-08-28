@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class BossFightManager : MonoBehaviour
@@ -6,6 +7,7 @@ public class BossFightManager : MonoBehaviour
     [SerializeField] private CloseAreaGates closeAreaGates;
     [SerializeField] private Transform ruins;
     [SerializeField] private GameObject bossHelicopter;
+    [SerializeField] private Transform doubleJumpBoost;
 
 
     //Ещё бы добавить музыку какую нибудь, тряску камеры.
@@ -31,5 +33,11 @@ public class BossFightManager : MonoBehaviour
     {
         Destroy(bossHelicopter);
         ruins.gameObject.SetActive(true);
+        StartCoroutine(DropBoots());
+    }
+    private IEnumerator DropBoots()
+    {
+        yield return new WaitForSeconds(5f);
+        doubleJumpBoost.gameObject.SetActive(true);
     }
 }

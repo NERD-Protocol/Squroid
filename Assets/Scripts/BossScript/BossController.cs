@@ -25,7 +25,6 @@ public class BossController : MonoBehaviour, IDamageble
     [Header("Настройки полёта")]
     [SerializeField] private float maxFlySpeed = 6f;
     [SerializeField] private float landDuraction = 4f;
-    [SerializeField] private float steerAccel = 10f;
     [SerializeField] private float hitBoxGrace = 0.7f;
 
     [Header("Настройки первой атаки")]
