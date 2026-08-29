@@ -8,6 +8,8 @@ public class GunController : MonoBehaviour
     [SerializeField] private Transform shootPoint;
     [SerializeField] private Transform star;
     [SerializeField] private BossController bossController;
+    [SerializeField] private HelicopterChaseScript helicopterChase;
+
     [Header("Настройки стрельбы")]
     [SerializeField] private float aimRotateSpeed = 20f;
     [SerializeField] private float idleRotateSpeed = 180f;
@@ -25,6 +27,8 @@ public class GunController : MonoBehaviour
     private EnemyVision vision;
     private Transform player;
     private float currentRotation;
+    private bool isLanded => bossController != null ? bossController.isLanded : false;
+    private float angleOnMove => bossController != null ? bossController.angleOnMove : helicopterChase.angleOnMove;
     static private float currentShootSpeed;
 
     private void Awake()
@@ -37,7 +41,7 @@ public class GunController : MonoBehaviour
 
     private void Update()
     {
-        if (!bossController.isLanded)
+        if (!isLanded)
         {
             shootTime = Mathf.Max(0f, shootTime - Time.deltaTime * currentShootSpeed);
             if (vision.SeePlayer(player, 100f))
@@ -108,9 +112,9 @@ public class GunController : MonoBehaviour
             aimSpeed = 0;
 
         currentRotation = Mathf.MoveTowardsAngle(currentRotation, rotation, aimSpeed * Time.deltaTime);
-        currentRotation = Mathf.Clamp(currentRotation, -160f - bossController.angleOnMove, -20f - bossController.angleOnMove);
+        currentRotation = Mathf.Clamp(currentRotation, -160f - angleOnMove, -20f - angleOnMove);
 
-        gunPivot.localRotation = Quaternion.Euler(0f, 0f, currentRotation + bossController.angleOnMove);
+        gunPivot.localRotation = Quaternion.Euler(0f, 0f, currentRotation + angleOnMove);
     }
     private void StarAnimation()
     {
