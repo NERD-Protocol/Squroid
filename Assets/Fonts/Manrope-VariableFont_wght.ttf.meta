@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: 844aad82bb3d3bc4d85a41fbcd6f7d6a
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Manrope
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: ff77dd3beb3c2384c9175f3e722ae6c2, type: 3}
+  - {fileID: 12800000, guid: 63993a0ccbf5f1840afa2156f1798e3f, type: 3}
+  - {fileID: 12800000, guid: 71b4a151439b546489d1d0aaece9d34e, type: 3}
+  - {fileID: 12800000, guid: 930cc3070c7def84aa7824134c1d2d3e, type: 3}
+  - {fileID: 12800000, guid: db17797db7c5c784da3d52515cc33c88, type: 3}
+  - {fileID: 12800000, guid: dd591aa2523062a42aad195e7eea1129, type: 3}
+  - {fileID: 12800000, guid: 041a4ac0b64aec944a2630e70b15bb6a, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
