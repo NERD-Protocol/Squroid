@@ -255,8 +255,6 @@ public class BossController : MonoBehaviour, IDamageble
 
     private void Death()
     {
-        Debug.Log("Я босс и я умер");
-
         Vector2 position = deathPoints[AttackPattern].position;
         if (AttackPattern != 0)
         {
@@ -265,6 +263,7 @@ public class BossController : MonoBehaviour, IDamageble
             {
                 FirstBossDeath.Invoke();
                 isDead = true;
+                SaveManager.SetFlag(SaveManager.deadFirstBoss, isDead);
             }
         }
         else

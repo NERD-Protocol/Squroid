@@ -16,6 +16,7 @@ public class PlayerHealthManager : MonoBehaviour, IDamageble
     private int currentHealth;
     private float currentIFrames;
     private float currentIFramesFlick;
+    private bool isDead = false;
 
     private void Awake()
     {
@@ -28,7 +29,7 @@ public class PlayerHealthManager : MonoBehaviour, IDamageble
     }
     public void TakeDamage(int damage)
     {
-        if (currentIFrames > 0f)
+        if (currentIFrames > 0f || isDead)
             return;
 
         currentHealth -= damage;
@@ -36,7 +37,9 @@ public class PlayerHealthManager : MonoBehaviour, IDamageble
         if (currentHealth <= 0)
         {
             Debug.Log("Я здох");
+            isDead = true;
             Death?.Invoke();
+            gameObject.SetActive(false);
         }
 
         currentIFrames = iFramesDuraction;

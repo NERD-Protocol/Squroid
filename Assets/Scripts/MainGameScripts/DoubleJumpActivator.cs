@@ -8,6 +8,7 @@ public class DoubleJumpActivator : MonoBehaviour
         if(collision.CompareTag("Player"))
         {
             abilityManager.ActivateDoubleJump();
+            SaveManager.SetFlag(SaveManager.doubleJump, true);
             Destroy(gameObject);
         }
     }

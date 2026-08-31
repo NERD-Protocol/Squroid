@@ -9,6 +9,7 @@ public class KeyCardScript : MonoBehaviour
         if(collision.CompareTag("Player"))
         {
             abilityManager.GiveKeyCard();
+            SaveManager.SetFlag(SaveManager.keyCard, true);
             Destroy(gameObject);
         }
     }

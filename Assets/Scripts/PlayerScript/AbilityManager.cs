@@ -1,11 +1,12 @@
+using NUnit.Framework.Constraints;
 using UnityEngine;
 
 public class AbilityManager : MonoBehaviour
 {
-    public bool DoubleJump {  get; private set; }
-    public bool Dash { get; private set; }
-    public bool Firing { get; private set; }
-    public bool HaveKeyCard { get; private set; }
+    public bool DoubleJump { get; private set; } = false;
+    public bool Dash { get; private set; } = false;
+    public bool Firing { get; private set; } = false;
+    public bool HaveKeyCard { get; private set; } = false;
 
     public void ActivateDoubleJump() => DoubleJump = true;
     public void ActivateDash() => Dash = true;
