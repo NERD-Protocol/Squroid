@@ -15,6 +15,7 @@ public class ShootScript : MonoBehaviour
     [SerializeField] private LayerMask hitMask;
 
     private float cooldownTime;
+    public Vector2 direction;
 
 
     private void Update()
@@ -29,6 +30,7 @@ public class ShootScript : MonoBehaviour
 
         Vector2 origin = direction.position;
         Vector2 dir = direction.right;
+        this.direction = dir;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
         RaycastHit2D hit = Physics2D.Raycast(origin, direction.right, maxRange, hitMask);

@@ -20,6 +20,7 @@ public class HealthManager : MonoBehaviour, IDamageble
 
     private void Die()
     {
+        //ParticleSystemManager.particleManager.SpawnParticle(transform.position, ) потом доделать, я не знаю отккуда направление взять так, чтобы работало всё
         //Добавь что-нибудь ещё дополнительно, чтобы смерть противника не была простым исчезновением. Партиклы какие нибудь хз.
         Destroy(gameObject);
     }

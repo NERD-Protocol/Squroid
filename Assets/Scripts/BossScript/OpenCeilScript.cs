@@ -3,6 +3,7 @@ using UnityEngine;
 public class OpenCeilScript : MonoBehaviour
 {
     [SerializeField] private float SpeedOfFall = 1f;
+    [SerializeField] private Transform ceilParticleSmoke;
     private Vector2 basePos;
     private float baseRot;
     private float timer;
@@ -16,6 +17,8 @@ public class OpenCeilScript : MonoBehaviour
     public void ChangePositions()
     {
         isFalling = true;
+        ParticleSystemManager.particleManager.SpawnParticle(ceilParticleSmoke.position, Vector2.down, ParticleSystemManager.ParticleModes.MedExp);
+        CameraControl.cameraControl.Shake(0.5f, 0.3f);
         timer = 1f;
     }
 

@@ -14,15 +14,15 @@ public class SpawnOrganizatorScript : MonoBehaviour
     }
     private void Start()
     {
-        player.position = SaveManager.GetSpawn();
+        //player.position = SaveManager.GetSpawn();
         if (SaveManager.GetFlag(SaveManager.doubleJump))
             abilityManager.ActivateDoubleJump();
         if(SaveManager.GetFlag(SaveManager.keyCard))
             abilityManager.GiveKeyCard();
-        if(SaveManager.GetFlag(SaveManager.deadFirstBoss))
-        {
-            boss.gameObject.SetActive(false);
-            ruins.gameObject.SetActive(true);
-        }
+        //if(SaveManager.GetFlag(SaveManager.deadFirstBoss))
+        //{
+        //    boss.gameObject.SetActive(false);
+        //    ruins.gameObject.SetActive(true);
+        //}
     }
 }

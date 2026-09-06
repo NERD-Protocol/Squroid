@@ -14,6 +14,7 @@ public class BossController : MonoBehaviour, IDamageble
     [SerializeField] private Transform[] recoveryPoints;
     [SerializeField] private Transform[] deathPoints;
     [SerializeField] private OpenCeilScript openCeilScript;
+    [SerializeField] private Transform helicopterSmoke;
 
     [Header("Настройки визуала")]
     [SerializeField] private float maxFlyAmplitude = 0.5f;
@@ -71,6 +72,9 @@ public class BossController : MonoBehaviour, IDamageble
             health--;
             Debug.Log("Я босс и я получил пизды");
             currentAgressiveChange += changeAgressiveAfterHit;
+            if (health == 1)
+                helicopterSmoke.gameObject.SetActive(true);
+
             if (health == 0)
             {
                 State = BossStates.Death;
@@ -104,6 +108,7 @@ public class BossController : MonoBehaviour, IDamageble
     {
         State = BossStates.Wait;
         baseModelPos = helicopterModel.localPosition;
+        helicopterSmoke.gameObject.SetActive(false);
     }
 
     private void SetPositions(Transform[] pos, float friquency)
@@ -189,6 +194,8 @@ public class BossController : MonoBehaviour, IDamageble
         }
         ModelVisualRotate();
         SpinPropeller();
+        if (helicopterSmoke.gameObject.activeSelf)
+            helicopterSmoke.position = helicopterModel.position;
     }
     private void FlyOnPoints()
     {
@@ -263,6 +270,7 @@ public class BossController : MonoBehaviour, IDamageble
             {
                 FirstBossDeath.Invoke();
                 isDead = true;
+                helicopterSmoke.gameObject.SetActive(false);
                 SaveManager.SetFlag(SaveManager.deadFirstBoss, isDead);
             }
         }

@@ -6,6 +6,7 @@ public static class SaveManager
     public static readonly string doubleJump = "doubleJump";
     public static readonly string keyCard = "keyCard";
     public static readonly string deadFirstBoss = "deadFirstBoss";
+    public static readonly string music = "music";
 
 
     public static void SetSpawn(Vector2 pos)
@@ -38,6 +39,9 @@ public static class SaveManager
 
     public static void EraseAll()
     {
+        int buf = PlayerPrefs.GetInt(music, 0);
         PlayerPrefs.DeleteAll();
+        PlayerPrefs.SetInt(music, buf);
+        PlayerPrefs.Save();
     }
 }

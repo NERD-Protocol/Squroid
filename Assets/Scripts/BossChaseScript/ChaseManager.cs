@@ -1,9 +1,12 @@
+using System.Collections;
 using UnityEngine;
 
 public class ChaseManager : MonoBehaviour
 {
     [SerializeField] private HelicopterChaseScript helicopterChase;
     [SerializeField] private HelicopterChaseScript helicopterChase1;
+    [SerializeField] private Transform particlePointSmoke;
+    [SerializeField] private Transform particlePointExplode;
 
     private void OnEnable()
     {
@@ -18,8 +21,18 @@ public class ChaseManager : MonoBehaviour
 
     private void StartChase()
     {
+        StartCoroutine(CoroutineChase());
+    }
+
+    private IEnumerator CoroutineChase()
+    {
+        //yield return new WaitForSeconds(0.4f);
         helicopterChase.ActivateChase();
         helicopterChase1.ActivateChase();
+        yield return new WaitForSeconds(0.7f);
+        ParticleSystemManager.particleManager.SpawnParticle(particlePointSmoke.position, Vector2.right, ParticleSystemManager.ParticleModes.MedExp);
+        ParticleSystemManager.particleManager.SpawnParticle(particlePointExplode.position, Vector2.one, ParticleSystemManager.ParticleModes.HelicopterExp);
+        CameraControl.cameraControl.Shake(0.5f, 0.7f);
     }
 
     private void EndGame()
