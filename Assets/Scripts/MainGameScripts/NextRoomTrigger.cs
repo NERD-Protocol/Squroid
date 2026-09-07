@@ -3,6 +3,7 @@ using UnityEngine;
 public class NextRoomTrigger : MonoBehaviour
 {
     [SerializeField] private Transform spawnPoint;
+    [SerializeField, Range(0, 2)] private int zone;
     private Collider2D zoneCollider;
 
     private void Awake()
@@ -18,6 +19,7 @@ public class NextRoomTrigger : MonoBehaviour
             Bounds bounds = zoneCollider.bounds;
             Rect roomRect = new Rect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
             Camera.main.GetComponent<CameraControl>()?.SetBorders(roomRect);
+            BackroundManager.Backround.ChangeBackround(zone);
         }
     }
 }

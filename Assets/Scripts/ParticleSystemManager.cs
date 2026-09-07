@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class ParticleSystemManager : MonoBehaviour
@@ -14,7 +13,8 @@ public class ParticleSystemManager : MonoBehaviour
 
     public void SpawnParticle(Vector2 pos, Vector2 dir, ParticleModes mode)
     {
-        Quaternion rot = dir.sqrMagnitude > 0.001f ? Quaternion.FromToRotation(Vector2.up, dir) : Quaternion.identity;
+        Vector3 direction = dir.sqrMagnitude > 0.001f ? dir : Vector3.up;
+        Quaternion rot = Quaternion.FromToRotation(Vector3.forward, direction);
         
         switch(mode)
         {

@@ -399,7 +399,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 424a5f915eb91ba48bc8aaea99bc7a1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthManager
-  maxHealth: 5
+  maxHealth: 6
 --- !u!114 &873569993634984799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -474,6 +474,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 136
+  direction: {x: 0, y: 0}
 --- !u!1 &2029527769025978650
 GameObject:
   m_ObjectHideFlags: 0

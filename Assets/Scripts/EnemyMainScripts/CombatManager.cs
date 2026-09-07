@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem.Processors;
 
 public class CombatManager : MonoBehaviour
 {
@@ -28,5 +27,9 @@ public class CombatManager : MonoBehaviour
         }
     }
 
-    private void Hit(GameObject collision) => collision.GetComponent<PlayerHealthManager>()?.TakeDamage(damage);
+    private void Hit(GameObject collision)
+    {
+        Vector2 direction = (collision.transform.position - transform.position).normalized;
+        collision.GetComponent<PlayerHealthManager>()?.TakeDamage(damage, direction);
+    }
 }

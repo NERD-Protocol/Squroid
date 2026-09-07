@@ -34,7 +34,8 @@ public class HitBoxDamageManager : MonoBehaviour
     }
     private void Hit(GameObject collision)
     {
+        Vector2 direction = (collision.transform.position - transform.position).normalized;
         if (uniqueObjects.Add(collision.gameObject))
-            collision.GetComponent<IDamageble>()?.TakeDamage(PlayerCombat.playerCombat.BatonDamage);
+            collision.GetComponent<IDamageble>()?.TakeDamage(PlayerCombat.playerCombat.BatonDamage, direction);
     }
 }

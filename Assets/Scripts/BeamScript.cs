@@ -9,13 +9,15 @@ public class BeamScript : MonoBehaviour
     private readonly HashSet<GameObject> uniqueObjects = new();
     private float currentTime;
     private float startThick;
+    private Vector2 direction;
 
 
-    public void Init(int damage, float lifeTime, int hitMask)
+    public void Init(int damage, float lifeTime, int hitMask, Vector2 direction)
     {
         this.damage = damage;
         this.lifeTime = lifeTime;
         this.hitMask = hitMask;
+        this.direction = direction;
         startThick = transform.localScale.y;
     }
 
@@ -39,6 +41,6 @@ public class BeamScript : MonoBehaviour
     {
         if ((hitMask & (1 << collision.gameObject.layer)) == 0 || !uniqueObjects.Add(collision.gameObject))
             return;
-        collision.GetComponent<IDamageble>()?.TakeDamage(damage);
+        collision.GetComponent<IDamageble>()?.TakeDamage(damage, direction);
     }
 }

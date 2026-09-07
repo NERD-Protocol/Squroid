@@ -40,7 +40,7 @@ public class ShootScript : MonoBehaviour
         Vector2 mid = origin + (Vector2)direction.right * (dist / 2);
         GameObject beam = Instantiate(beamPrefab, mid, Quaternion.Euler(0f, 0f, angle));
         beam.transform.localScale = new Vector3(dist, beamThick, 1f);
-        beam.GetComponent<BeamScript>()?.Init(damage, lifeTime, hitMask);
+        beam.GetComponent<BeamScript>()?.Init(damage, lifeTime, hitMask, dir);
 
         cooldownTime = fireCooldown;
 

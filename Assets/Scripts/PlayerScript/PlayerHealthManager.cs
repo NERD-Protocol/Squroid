@@ -4,48 +4,48 @@ using UnityEngine;
 public class PlayerHealthManager : MonoBehaviour, IDamageble
 {
     [Header("Общие настройки")]
-    [SerializeField] private int maxHealth = 20;
+    [SerializeField] private int maxHealth = 5;
     [SerializeField] private float iFramesDuraction = 2f;
     [SerializeField] private float iFramesFlickFriquency = 0.2f;
 
     [Header("Управление моделями")]
     [SerializeField] private SpriteRenderer playerModel;
 
-
     public static event Action Death;
-    private int currentHealth;
+    public int CurrentHealth { get; set; }
     private float currentIFrames;
     private float currentIFramesFlick;
     private bool isDead = false;
 
     private void Awake()
     {
-        currentHealth = maxHealth;
+        CurrentHealth = maxHealth;
     }
 
     public void Heal(int healingValue)
     {
-        currentHealth = Mathf.Min(currentHealth + healingValue, maxHealth);
+        CurrentHealth = Mathf.Min(CurrentHealth + healingValue, maxHealth);
     }
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, Vector2 direcion)
     {
         if (currentIFrames > 0f || isDead)
             return;
 
-        currentHealth -= damage;
+        CurrentHealth -= damage;
 
-        if (currentHealth <= 0)
+        if (CurrentHealth <= 0)
         {
             Debug.Log("Я здох");
             isDead = true;
             Death?.Invoke();
             gameObject.SetActive(false);
+            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direcion, ParticleSystemManager.ParticleModes.killParticle);
         }
 
         currentIFrames = iFramesDuraction;
         currentIFramesFlick = iFramesFlickFriquency;
 
-        Debug.Log($"Я получил пизды в размере {damage}, сейчас у меня {currentHealth} здоровья");
+        Debug.Log($"Я получил пизды в размере {damage}, сейчас у меня {CurrentHealth} здоровья");
     }
 
     private void Update()

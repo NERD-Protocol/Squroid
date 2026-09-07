@@ -12,11 +12,11 @@ public class MenuManager : MonoBehaviour
     public void StartNewGame()
     {
         SaveManager.EraseAll();
-        SceneManager.LoadScene(1, LoadSceneMode.Single);
+        FadeManager.instance.LoadNewScene(SceneHint.SceneHintStatus.Game);
     }
     public void ContinueGame()
     {
-        SceneManager.LoadScene(1, LoadSceneMode.Single);
+        FadeManager.instance.LoadNewScene(SceneHint.SceneHintStatus.Game);
     }
     public void Settings()
     {
@@ -24,6 +24,8 @@ public class MenuManager : MonoBehaviour
         CubeIcon.gameObject.SetActive(false);
         settingsText.gameObject.SetActive(true);
         XFrameIcon.gameObject.SetActive(true);
+        bool off = PlayerPrefs.GetInt(SaveManager.music, 0) == 1;
+        XIcon.gameObject.SetActive(!off);
         //В теории здесь просто прячем основные кнопки с названием и врубаем кнопки настроек
         //В настройках будет только звук какой нибудь и... всё, потом сделаешь, я думаю.
     }

@@ -64,7 +64,7 @@ public class BossController : MonoBehaviour, IDamageble
     private float currentAgressiveChange = 0f;
     private bool isDead = false;
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, Vector2 direction)
     {
         if (State == BossStates.Death) return;
         if (isLanded)
@@ -72,6 +72,7 @@ public class BossController : MonoBehaviour, IDamageble
             health--;
             Debug.Log("Я босс и я получил пизды");
             currentAgressiveChange += changeAgressiveAfterHit;
+            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.killParticle);
             if (health == 1)
                 helicopterSmoke.gameObject.SetActive(true);
 

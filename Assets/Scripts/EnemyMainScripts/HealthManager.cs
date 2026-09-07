@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class HealthManager : MonoBehaviour, IDamageble
@@ -8,19 +7,19 @@ public class HealthManager : MonoBehaviour, IDamageble
 
     private void Awake() => currentHealth = maxHealth;
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, Vector2 direction)
     {
         currentHealth -= damage;
 
         if(currentHealth <= 0)
         {
-            Die();
+            Die(direction);
         }
     }
 
-    private void Die()
+    private void Die(Vector2 direction)
     {
-        //ParticleSystemManager.particleManager.SpawnParticle(transform.position, ) потом доделать, я не знаю отккуда направление взять так, чтобы работало всё
+        ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.killParticle);
         //Добавь что-нибудь ещё дополнительно, чтобы смерть противника не была простым исчезновением. Партиклы какие нибудь хз.
         Destroy(gameObject);
     }

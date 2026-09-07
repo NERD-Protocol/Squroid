@@ -1,13 +1,17 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements.InputSystem;
 
 public class ChaseManager : MonoBehaviour
 {
+    [SerializeField] private InputActionAsset inputs;
     [SerializeField] private HelicopterChaseScript helicopterChase;
     [SerializeField] private HelicopterChaseScript helicopterChase1;
     [SerializeField] private Transform particlePointSmoke;
     [SerializeField] private Transform particlePointExplode;
-
+    [SerializeField] private Transform finImage;
     private void OnEnable()
     {
         ChaseTriggerStart.StartChase += StartChase;
@@ -26,7 +30,7 @@ public class ChaseManager : MonoBehaviour
 
     private IEnumerator CoroutineChase()
     {
-        //yield return new WaitForSeconds(0.4f);
+        yield return new WaitForSeconds(0.4f);
         helicopterChase.ActivateChase();
         helicopterChase1.ActivateChase();
         yield return new WaitForSeconds(0.7f);
@@ -37,6 +41,16 @@ public class ChaseManager : MonoBehaviour
 
     private void EndGame()
     {
+        StartCoroutine(EndGameCoroutine());
         //тут кароч окончание игры с титрами там я хз
+    }
+    private IEnumerator EndGameCoroutine()
+    {
+        inputs.Disable();
+        FadeManager.instance.FadeIn();
+        finImage.gameObject.SetActive(true);
+        FadeManager.instance.FadeOut();
+        yield return new WaitForSeconds(10f);
+        FadeManager.instance.LoadNewScene(SceneHint.SceneHintStatus.Menu);
     }
 }

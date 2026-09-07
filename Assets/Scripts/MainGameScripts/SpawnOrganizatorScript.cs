@@ -1,8 +1,9 @@
-using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class SpawnOrganizatorScript : MonoBehaviour
 {
+    [SerializeField] private InputActionAsset inputs;
     [SerializeField] private AbilityManager abilityManager;
     [SerializeField] private Transform boss;
     [SerializeField] private Transform ruins;
@@ -14,6 +15,7 @@ public class SpawnOrganizatorScript : MonoBehaviour
     }
     private void Start()
     {
+        inputs.Enable();
         //player.position = SaveManager.GetSpawn();
         if (SaveManager.GetFlag(SaveManager.doubleJump))
             abilityManager.ActivateDoubleJump();

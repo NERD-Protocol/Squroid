@@ -56,7 +56,7 @@ public class BossFightManager : MonoBehaviour
     {
         yield return new WaitForSeconds(0.8f);
         CameraControl.cameraControl.Shake(0.5f, 1f);
-        ParticleSystemManager.particleManager.SpawnParticle(encounterSmokeSmall.position, Vector2.left, ParticleSystemManager.ParticleModes.SmallExp);
+        ParticleSystemManager.particleManager.SpawnParticle(encounterSmokeSmall.position, Vector2.left, ParticleSystemManager.ParticleModes.MedExp);
         ParticleSystemManager.particleManager.SpawnParticle(encounterExpl.position, Vector2.left, ParticleSystemManager.ParticleModes.HelicopterExp);
     }
 }

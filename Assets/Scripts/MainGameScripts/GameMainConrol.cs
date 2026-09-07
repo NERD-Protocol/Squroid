@@ -15,12 +15,11 @@ public class GameMainConrol : MonoBehaviour
 
     private void ResetGame()
     {
-        StartCoroutine(Respawn());
+       Respawn();
     }
 
-    private IEnumerator Respawn()
+    private void Respawn()
     {
-        yield return new WaitForSeconds(2f);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        FadeManager.instance.LoadNewScene(SceneHint.SceneHintStatus.Game);
     }
 }
