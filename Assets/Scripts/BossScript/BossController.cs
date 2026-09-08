@@ -15,6 +15,7 @@ public class BossController : MonoBehaviour, IDamageble
     [SerializeField] private Transform[] deathPoints;
     [SerializeField] private OpenCeilScript openCeilScript;
     [SerializeField] private Transform helicopterSmoke;
+    [SerializeField] private AudioSource helicopterEngine;
 
     [Header("Настройки визуала")]
     [SerializeField] private float maxFlyAmplitude = 0.5f;
@@ -70,6 +71,7 @@ public class BossController : MonoBehaviour, IDamageble
         if (isLanded)
         {
             health--;
+            SoundScriptManager.instance.HelicopterHitSound();
             Debug.Log("Я босс и я получил пизды");
             currentAgressiveChange += changeAgressiveAfterHit;
             ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.killParticle);
@@ -110,6 +112,7 @@ public class BossController : MonoBehaviour, IDamageble
         State = BossStates.Wait;
         baseModelPos = helicopterModel.localPosition;
         helicopterSmoke.gameObject.SetActive(false);
+        StopEngineSound();
     }
 
     private void SetPositions(Transform[] pos, float friquency)
@@ -240,6 +243,16 @@ public class BossController : MonoBehaviour, IDamageble
 
     }
 
+    public void StartEngineSound()
+    {
+        if (!helicopterEngine.isPlaying) helicopterEngine.Play();
+    }
+
+    public void StopEngineSound()
+    {
+        helicopterEngine.Stop();
+    }
+
     private void ModelVisualMove()
     {
         float flying = Mathf.Sin(Time.time * flyFriquency) * maxFlyAmplitude;
@@ -281,6 +294,7 @@ public class BossController : MonoBehaviour, IDamageble
             {
                 AttackPattern++;
                 openCeilScript.ChangePositions();
+                SoundScriptManager.instance.DestructionSound();
             }
             SteerTo(position, 20f, 1f);
         }

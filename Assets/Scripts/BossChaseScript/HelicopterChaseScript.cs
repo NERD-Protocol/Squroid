@@ -6,6 +6,7 @@ public class HelicopterChaseScript : MonoBehaviour
     [SerializeField] private Transform helicopterModel;
     [SerializeField] private Transform propeller;
     [SerializeField] private Transform[] chasePositions;
+    [SerializeField] private AudioSource helicopterEngine;
 
     [Header("Настройки визуала")]
     [SerializeField] private float maxFlyAmplitude = 0.5f;
@@ -78,6 +79,16 @@ public class HelicopterChaseScript : MonoBehaviour
         ModelVisualMove();
         SpinPropeller();
         ModelVisualRotate();
+    }
+
+    public void StartEngine()
+    {
+        if(!helicopterEngine.isPlaying) helicopterEngine.Play();
+    }
+
+    public void StopEngine()
+    {
+        helicopterEngine.Stop();
     }
 
     private void ModelVisualMove()

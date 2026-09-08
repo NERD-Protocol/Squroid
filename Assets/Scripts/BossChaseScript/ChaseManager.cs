@@ -1,8 +1,6 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements.InputSystem;
 
 public class ChaseManager : MonoBehaviour
 {
@@ -12,6 +10,7 @@ public class ChaseManager : MonoBehaviour
     [SerializeField] private Transform particlePointSmoke;
     [SerializeField] private Transform particlePointExplode;
     [SerializeField] private Transform finImage;
+    [SerializeField] private AudioClip BattleMusic;
     private void OnEnable()
     {
         ChaseTriggerStart.StartChase += StartChase;
@@ -21,6 +20,12 @@ public class ChaseManager : MonoBehaviour
     {
         ChaseTriggerStart.StartChase -= StartChase;
         LeverScript.EndGame -= EndGame;
+    }
+
+    private void Awake()
+    {
+        helicopterChase.StopEngine();
+        helicopterChase1.StopEngine();
     }
 
     private void StartChase()
@@ -34,6 +39,11 @@ public class ChaseManager : MonoBehaviour
         helicopterChase.ActivateChase();
         helicopterChase1.ActivateChase();
         yield return new WaitForSeconds(0.7f);
+        SoundScriptManager.instance.PlayMusic(BattleMusic);
+        SoundScriptManager.instance.ExplosionSound();
+        SoundScriptManager.instance.DestructionSound();
+        helicopterChase.StartEngine();
+        helicopterChase1.StartEngine();
         ParticleSystemManager.particleManager.SpawnParticle(particlePointSmoke.position, Vector2.right, ParticleSystemManager.ParticleModes.MedExp);
         ParticleSystemManager.particleManager.SpawnParticle(particlePointExplode.position, Vector2.one, ParticleSystemManager.ParticleModes.HelicopterExp);
         CameraControl.cameraControl.Shake(0.5f, 0.7f);
@@ -41,16 +51,19 @@ public class ChaseManager : MonoBehaviour
 
     private void EndGame()
     {
+
         StartCoroutine(EndGameCoroutine());
         //тут кароч окончание игры с титрами там я хз
     }
     private IEnumerator EndGameCoroutine()
     {
+        SoundScriptManager.instance.StopMusic();
         inputs.Disable();
-        FadeManager.instance.FadeIn();
+        yield return FadeManager.instance.FadeIn();
         finImage.gameObject.SetActive(true);
-        FadeManager.instance.FadeOut();
-        yield return new WaitForSeconds(10f);
+        SoundScriptManager.instance.DudkaSound();
+        yield return FadeManager.instance.FadeOut();
+        yield return new WaitForSeconds(5f);
         FadeManager.instance.LoadNewScene(SceneHint.SceneHintStatus.Menu);
     }
 }

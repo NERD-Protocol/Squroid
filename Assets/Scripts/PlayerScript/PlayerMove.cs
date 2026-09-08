@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+//ПРИМЕЧАНИЕ
+//следовало бы очистить данный скрипт, потому что там есть некоторые бесполезные штуки, которые я думал что помогут.
+
 public class PlayerMove : MonoBehaviour
 {
     [Header("Управление")]
@@ -16,6 +19,7 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private float dashSensitivity = 0.17f;
     [SerializeField] private float dashCooldown = 1f;
     [SerializeField] private float dashDuration = 0.3f;
+    [SerializeField] private float walkSoundFriquency = 0.4f;
     [Header("Проверка на приземление")]
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckRadius = 0.2f;
@@ -31,6 +35,7 @@ public class PlayerMove : MonoBehaviour
     private int doubleJumpCounter;
     private bool isOnGround;
     private float lastDashTime = -1f;
+    private float walkSoundTime = -1f;
     private float dashTimer;
     private float dashCooldownTimer;
     private bool touchingWall;
@@ -93,14 +98,22 @@ public class PlayerMove : MonoBehaviour
         else
         {
             dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - Time.fixedDeltaTime);
+            walkSoundTime -= Time.fixedDeltaTime;
 
             //Код на ходьбу
             rb.linearVelocity = new Vector2(CurrentMove.x * speed * 5, rb.linearVelocity.y);
+            if (isOnGround && CurrentMove != Vector2.zero && walkSoundTime <= 0)
+            {
+                walkSoundTime = walkSoundFriquency;
+                SoundScriptManager.instance.WalkSound();
+            }
+
 
             if (touchingWall && !isOnGround)
             {
                 Vector2 velocity = rb.linearVelocity;
                 float wallNormal = Vector2.Dot(velocity, normalMap);
+
                 if (wallNormal < 0f)
                 {
                     velocity -= wallNormal * normalMap;
@@ -147,7 +160,11 @@ public class PlayerMove : MonoBehaviour
         touchingWall = false;
     }
 
-    private void JumpAction() => rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower * 5);
+    private void JumpAction()
+    {
+        SoundScriptManager.instance.JumpSound();
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower * 5);
+    }
 
     private void DashAction()
     {

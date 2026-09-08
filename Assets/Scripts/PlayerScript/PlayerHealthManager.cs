@@ -32,6 +32,7 @@ public class PlayerHealthManager : MonoBehaviour, IDamageble
             return;
 
         CurrentHealth -= damage;
+        SoundScriptManager.instance.HurtPlayerSound();
 
         if (CurrentHealth <= 0)
         {

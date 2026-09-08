@@ -27,6 +27,7 @@ public class ShootScript : MonoBehaviour
     {
         if (cooldownTime > 0)
             return;
+        SoundScriptManager.instance.ShootSound();
 
         Vector2 origin = direction.position;
         Vector2 dir = direction.right;

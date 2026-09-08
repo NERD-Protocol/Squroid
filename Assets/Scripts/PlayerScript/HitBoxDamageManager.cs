@@ -36,6 +36,10 @@ public class HitBoxDamageManager : MonoBehaviour
     {
         Vector2 direction = (collision.transform.position - transform.position).normalized;
         if (uniqueObjects.Add(collision.gameObject))
+        {
             collision.GetComponent<IDamageble>()?.TakeDamage(PlayerCombat.playerCombat.BatonDamage, direction);
+            SoundScriptManager.instance.HitEnemySound();
+        }
+
     }
 }
