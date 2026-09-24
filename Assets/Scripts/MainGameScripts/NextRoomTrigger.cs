@@ -3,7 +3,7 @@ using UnityEngine;
 public class NextRoomTrigger : MonoBehaviour
 {
     [SerializeField] private Transform spawnPoint;
-    [SerializeField, Range(0, 2)] private int zone;
+    [SerializeField, Range(0, 3)] private int zone;
     private Collider2D zoneCollider;
 
     private void Awake()

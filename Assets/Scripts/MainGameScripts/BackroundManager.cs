@@ -8,7 +8,7 @@ public class BackroundManager : MonoBehaviour
     [Header("Цвета зон")]
     [SerializeField] private Color zone1;
     [SerializeField] private Color zone2;
-    //[SerializeField] private Color Zone3; Изначально нужно было сделать 3 зоны, но из за времени пришлось срезать слегка эту зону. Добавлю потом
+    [SerializeField] private Color Zone3;// Изначально нужно было сделать 3 зоны, но из за времени пришлось срезать слегка эту зону. Добавлю потом
     [SerializeField] private Color zone4;
     private Camera cam;
     private Color currentZone;
@@ -27,7 +27,8 @@ public class BackroundManager : MonoBehaviour
         {
             case 0: currentZone = zone1; break;
             case 1: currentZone = zone2; break;
-            case 2: currentZone = zone4; break;
+            case 2: currentZone = Zone3; break;
+            case 3: currentZone = zone4; break;
         }
     }
     private void Update()

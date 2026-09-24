@@ -23,7 +23,7 @@ public class SpawnOrganizatorScript : MonoBehaviour
             abilityManager.ActivateDoubleJump();
         if(SaveManager.GetFlag(SaveManager.keyCard))
             abilityManager.GiveKeyCard();
-        if(SaveManager.GetFlag(SaveManager.deadFirstBoss))
+        if (SaveManager.GetFlag(SaveManager.deadFirstBoss))
         {
             boss.gameObject.SetActive(false);
             ruins.gameObject.SetActive(true);

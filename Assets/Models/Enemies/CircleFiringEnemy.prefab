@@ -399,7 +399,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 424a5f915eb91ba48bc8aaea99bc7a1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthManager
-  maxHealth: 6
+  maxHealth: 4
 --- !u!114 &873569993634984799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -447,7 +447,7 @@ MonoBehaviour:
   star: {fileID: 1176457008906081915}
   maxRange: 15
   shootSpeed: 2
-  idleAimSpeed: 90
+  idleAimSpeed: 120
   telegraphAimSpeed: 10
   maxRecoilRotation: -40
   maxRecoilX: -0.4

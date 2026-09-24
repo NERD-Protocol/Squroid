@@ -74,7 +74,7 @@ public class BossController : MonoBehaviour, IDamageble
             SoundScriptManager.instance.HelicopterHitSound();
             Debug.Log("Я босс и я получил пизды");
             currentAgressiveChange += changeAgressiveAfterHit;
-            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.killParticle);
+            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.KillParticle);
             if (health == 1)
                 helicopterSmoke.gameObject.SetActive(true);
 

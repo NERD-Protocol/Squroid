@@ -15,6 +15,8 @@ public class FlyDashManager : MonoBehaviour
     [SerializeField] private Transform model;
     [SerializeField] private float flyingAmplitude = 1f;
     [SerializeField] private float flyingFriquency = 2f;
+    [Header("Моделька")]
+    [SerializeField] private Transform enemyModel;
 
     private EnemyVision vision;
     private enum AttackStates { Idle, Prepare, Dash };
@@ -35,13 +37,16 @@ public class FlyDashManager : MonoBehaviour
     {
         stateTimer -= Time.deltaTime;
 
+
         switch (state)
         {
             case AttackStates.Idle:
                 {
+
                     FlyingAnimation();
                     if (stateTimer <= 0f && vision.SeePlayer(player, maxRange))
                     {
+                        Turn();
                         direction = (player.position - transform.position).normalized;
                         stateTimer = prepareTime;
                         state = AttackStates.Prepare;
@@ -77,5 +82,10 @@ public class FlyDashManager : MonoBehaviour
     {
         float flying = Mathf.Sin(Time.time * flyingFriquency) * flyingAmplitude;
         model.localPosition = Vector2.zero + Vector2.up * flying;
+    }
+
+    private void Turn()
+    {
+        enemyModel.localScale = direction.x > 0f ? Vector2.one : new Vector2(-1, 1);
     }
 }

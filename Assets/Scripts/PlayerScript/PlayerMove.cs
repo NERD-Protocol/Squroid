@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 //ПРИМЕЧАНИЕ
 //следовало бы очистить данный скрипт, потому что там есть некоторые бесполезные штуки, которые я думал что помогут.
+//всё ещё руки не дотянулись...
 
 public class PlayerMove : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class PlayerMove : MonoBehaviour
 
     [Header("Управление моделью")]
     [SerializeField] private Transform model;
+    [SerializeField] private TrailRenderer dashTrail;
 
     private AbilityManager abilityManager;
     private Rigidbody2D rb;
@@ -93,6 +95,7 @@ public class PlayerMove : MonoBehaviour
             {
                 rb.gravityScale = 1f;
                 rb.linearVelocity = Vector2.zero;
+                dashTrail.emitting = false;
             }
         }
         else
@@ -141,6 +144,7 @@ public class PlayerMove : MonoBehaviour
                 else if ((doubleJumpCounter > 0) && abilityManager.DoubleJump)//сработает только после первого прыжка и если есть возможность на второй доп. прыжок
                 {
                     JumpAction();
+                    ParticleSystemManager.particleManager.SpawnParticle(transform.position, Vector2.down, ParticleSystemManager.ParticleModes.DoubleJumpParticle);
                     doubleJumpCounter = 0;
                     lastJumpTime = -1f;
                 }
@@ -152,6 +156,7 @@ public class PlayerMove : MonoBehaviour
             {
                 rb.gravityScale = 0f;
                 DashAction();
+                dashTrail.emitting = true;
                 dashTimer = dashDuration;
                 dashCooldownTimer = dashCooldown;
                 lastDashTime = -1f;

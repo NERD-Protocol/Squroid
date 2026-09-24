@@ -40,7 +40,7 @@ public class PlayerHealthManager : MonoBehaviour, IDamageble
             isDead = true;
             Death?.Invoke();
             gameObject.SetActive(false);
-            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direcion, ParticleSystemManager.ParticleModes.killParticle);
+            ParticleSystemManager.particleManager.SpawnParticle(transform.position, direcion, ParticleSystemManager.ParticleModes.KillParticle);
         }
 
         currentIFrames = iFramesDuraction;

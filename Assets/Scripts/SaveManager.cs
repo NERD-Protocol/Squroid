@@ -5,8 +5,10 @@ public static class SaveManager
     //Главные ключи сохранения
     public static readonly string doubleJump = "doubleJump";
     public static readonly string keyCard = "keyCard";
+    public static readonly string gun = "gun";
     public static readonly string deadFirstBoss = "deadFirstBoss";
     public static readonly string music = "music";
+    public static readonly string dash = "dash";
 
 
     public static void SetSpawn(Vector2 pos)

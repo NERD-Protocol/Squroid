@@ -19,7 +19,7 @@ public class HealthManager : MonoBehaviour, IDamageble
 
     private void Die(Vector2 direction)
     {
-        ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.killParticle);
+        ParticleSystemManager.particleManager.SpawnParticle(transform.position, direction, ParticleSystemManager.ParticleModes.KillParticle);
         //Добавь что-нибудь ещё дополнительно, чтобы смерть противника не была простым исчезновением. Партиклы какие нибудь хз.
         Destroy(gameObject);
     }

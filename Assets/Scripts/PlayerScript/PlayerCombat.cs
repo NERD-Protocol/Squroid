@@ -238,7 +238,7 @@ public class PlayerCombat : MonoBehaviour
     }
     private void FireAction()
     {
-        if (!abilityManager.Firing) return;
+        if (!abilityManager.CanFiring) return;
 
         Vector2 mouseCurPos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         float mouseAngle = Mathf.Atan2(mouseCurPos.y - gunPivot.position.y, mouseCurPos.x - gunPivot.position.x) * Mathf.Rad2Deg;
@@ -314,11 +314,11 @@ public class PlayerCombat : MonoBehaviour
                 }
         }
     }
-    private float checkSide(float angle) => Mathf.Abs(angle) > 90f ? -1f : 1f;
+    private float checkSide(float angle) => Mathf.Abs(angle) > 90f ? -0.68f : 0.68f;
     private void FlipGun()
     {
         Vector3 buf = gun.localScale;
-        buf.y = Mathf.Abs(currentAngle) > 90f ? -1f : 1f;
+        buf.y = Mathf.Abs(currentAngle) > 90f ? -0.68f : 0.68f;
         gun.localScale = buf;
     }
 }

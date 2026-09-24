@@ -463,6 +463,7 @@ MonoBehaviour:
   model: {fileID: 9078818044224040328}
   flyingAmplitude: 0.2
   flyingFriquency: 3
+  enemyModel: {fileID: 9078818044224040328}
 --- !u!114 &3640113128728815809
 MonoBehaviour:
   m_ObjectHideFlags: 0

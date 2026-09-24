@@ -3,11 +3,12 @@ using UnityEngine;
 public class ParticleSystemManager : MonoBehaviour
 {
     public static ParticleSystemManager particleManager;
-    public enum ParticleModes { HelicopterExp, SmallExp, MedExp, killParticle }
+    public enum ParticleModes { HelicopterExp, SmallExp, MedExp, KillParticle, DoubleJumpParticle }
     [SerializeField] private GameObject helicopterExp;
     [SerializeField] private GameObject smallExp;
     [SerializeField] private GameObject medExp;
     [SerializeField] private GameObject killParticle;
+    [SerializeField] private GameObject DoubleJumpParticle;
 
     private void Awake() => particleManager = this;
 
@@ -33,9 +34,14 @@ public class ParticleSystemManager : MonoBehaviour
                     Destroy(Instantiate(medExp, pos, rot), 10f);
                     break;
                 }
-            case ParticleModes.killParticle:
+            case ParticleModes.KillParticle:
                 {
                     Destroy(Instantiate(killParticle, pos, rot), 10f);
+                    break;
+                }
+            case ParticleModes.DoubleJumpParticle:
+                {
+                    Destroy(Instantiate(DoubleJumpParticle, pos, rot), 5f);
                     break;
                 }
         }
