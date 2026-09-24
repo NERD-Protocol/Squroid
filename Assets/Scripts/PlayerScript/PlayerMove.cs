@@ -138,12 +138,14 @@ public class PlayerMove : MonoBehaviour
                 if (isOnGround || (Time.fixedTime - lastGroundTime <= coyoteTime))//срабатывает только если игрок на земле или если небольшая задержка после прыжка не просрочлась
                 {
                     JumpAction();
+                    SoundScriptManager.instance.JumpSound();
                     lastJumpTime = -1f;
                     lastGroundTime = -1f;
                 }
                 else if ((doubleJumpCounter > 0) && abilityManager.DoubleJump)//сработает только после первого прыжка и если есть возможность на второй доп. прыжок
                 {
                     JumpAction();
+                    SoundScriptManager.instance.DoubleJumpSound();
                     ParticleSystemManager.particleManager.SpawnParticle(transform.position, Vector2.down, ParticleSystemManager.ParticleModes.DoubleJumpParticle);
                     doubleJumpCounter = 0;
                     lastJumpTime = -1f;
@@ -156,6 +158,7 @@ public class PlayerMove : MonoBehaviour
             {
                 rb.gravityScale = 0f;
                 DashAction();
+                SoundScriptManager.instance.DashSound();
                 dashTrail.emitting = true;
                 dashTimer = dashDuration;
                 dashCooldownTimer = dashCooldown;
@@ -167,7 +170,7 @@ public class PlayerMove : MonoBehaviour
 
     private void JumpAction()
     {
-        SoundScriptManager.instance.JumpSound();
+
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower * 5);
     }
 

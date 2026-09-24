@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using UnityEngine;
 
 public class SoundScriptManager : MonoBehaviour
@@ -17,6 +18,8 @@ public class SoundScriptManager : MonoBehaviour
     [SerializeField] private AudioClip[] explosion;
     [SerializeField] private AudioClip[] helicopterHit;
     [SerializeField] private AudioClip[] dudka;
+    [SerializeField] private AudioClip[] dash;
+    [SerializeField] private AudioClip[] doubleJump;
 
     [SerializeField] private Vector2 pitch = new Vector2(0.7f, 1.4f);
 
@@ -41,6 +44,8 @@ public class SoundScriptManager : MonoBehaviour
     public void ExplosionSound() => PlaySound(explosion);
     public void HelicopterHitSound() => PlaySound(helicopterHit);
     public void DudkaSound() => PlaySound(dudka);
+    public void DashSound() => PlaySound(dash);
+    public void DoubleJumpSound() => PlaySound(doubleJump);
 
     public void StopMusic()
     {

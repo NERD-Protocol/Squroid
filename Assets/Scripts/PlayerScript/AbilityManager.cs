@@ -12,14 +12,4 @@ public class AbilityManager : MonoBehaviour
     public void ActivateDash() => Dash = true;
     public void GiveGun() => CanFiring = true;
     public void GiveKeyCard() => HaveKeyCard = true;
-
-    void Start()
-    {
-        //Debug
-        //По умолчанию со старта false
-        DoubleJump = true;
-        Dash = false;
-        CanFiring = false;
-        HaveKeyCard = false;
-    }
 }

@@ -1909,7 +1909,7 @@ MonoBehaviour:
   bossDeathSmokeMid: {fileID: 881240508}
   bossDeathExpl: {fileID: 1943320724}
   baseMusic: {fileID: 8300000, guid: 1aaf7a16fe480d7439e1b1d59161d900, type: 3}
-  bossHelicopterMusic: {fileID: 8300000, guid: ca05ddecfea04e84687c92c5ce46c24e, type: 3}
+  bossHelicopterMusic: {fileID: 8300000, guid: 2f74f51c894ab8a4bb49a2c8c25d06fe, type: 3}
 --- !u!1 &17362026
 GameObject:
   m_ObjectHideFlags: 0
@@ -20529,7 +20529,7 @@ MonoBehaviour:
   particlePointSmoke: {fileID: 417955313}
   particlePointExplode: {fileID: 1091738398}
   finImage: {fileID: 1702150458}
-  BattleMusic: {fileID: 8300000, guid: ca05ddecfea04e84687c92c5ce46c24e, type: 3}
+  BattleMusic: {fileID: 8300000, guid: 2f74f51c894ab8a4bb49a2c8c25d06fe, type: 3}
 --- !u!1 &213400603
 GameObject:
   m_ObjectHideFlags: 0
@@ -48035,6 +48035,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7adfcd0d6ca5f4345a887a30a61410b2, type: 3}
   dudka:
   - {fileID: 8300000, guid: 0bfb68df730cc944da2518a56574ba93, type: 3}
+  dash:
+  - {fileID: 8300000, guid: 07ad91ae888958d48bbb433dc06a16c0, type: 3}
+  doubleJump:
+  - {fileID: 8300000, guid: 5aa708909dd532241aac50a88e5af3ac, type: 3}
   pitch: {x: 0.7, y: 1.4}
 --- !u!4 &527484078
 Transform:
