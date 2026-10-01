@@ -20,6 +20,7 @@ public class NextRoomTrigger : MonoBehaviour
             Rect roomRect = new Rect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
             Camera.main.GetComponent<CameraControl>()?.SetBorders(roomRect);
             BackroundManager.Backround.ChangeBackround(zone);
+            ParallaxManager.instance.SwitchBackground(zone);
         }
     }
 }
