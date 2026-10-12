@@ -53,7 +53,7 @@ public class GunManager : MonoBehaviour
         {
             case ShootState.Idle:
                 {
-                    if (shootTime <= 0f && vision.SeePlayer(player, maxRange))
+                    if (shootTime <= 0f && vision.SeePlayer(player, maxRange) && vision.AimedOnPlayer(currentAngle))
                     {
                         shootTime = 1f;
                         state = ShootState.Telegraph;

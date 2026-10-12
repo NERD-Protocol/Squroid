@@ -447,7 +447,7 @@ MonoBehaviour:
   star: {fileID: 1176457008906081915}
   maxRange: 15
   shootSpeed: 2
-  idleAimSpeed: 120
+  idleAimSpeed: 100
   telegraphAimSpeed: 10
   maxRecoilRotation: -40
   maxRecoilX: -0.4

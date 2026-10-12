@@ -59,7 +59,7 @@ public class GunController : MonoBehaviour
         {
             case ShootState.Idle:
                 {
-                    if (shootTime <= 0f && vision.SeePlayer(player, 100f))
+                    if (shootTime <= 0f && vision.SeePlayer(player, 100f) && vision.AimedOnPlayer(currentRotation))
                     {
                         state = ShootState.Aiming;
                         shootTime = aimTime;

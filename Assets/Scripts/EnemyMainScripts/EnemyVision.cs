@@ -13,4 +13,11 @@ public class EnemyVision : MonoBehaviour
         RaycastHit2D hit = Physics2D.Raycast(transform.position, direction.normalized, distance, layerMask);
         return hit.collider == null || hit.collider.CompareTag("Player");
     }
+    public bool AimedOnPlayer(float rotation, float detectionRange = 100)
+    {
+        rotation *= Mathf.Deg2Rad;
+        Vector2 direction = new Vector2(Mathf.Cos(rotation), Mathf.Sin(rotation));
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, direction.normalized, detectionRange, layerMask);
+        return hit.collider != null && hit.collider.CompareTag("Player");
+    }
 }
