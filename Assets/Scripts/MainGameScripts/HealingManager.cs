@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class HealingManager : MonoBehaviour
@@ -10,6 +9,7 @@ public class HealingManager : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             collision.GetComponent<PlayerHealthManager>()?.Heal(HealCount);
+            ParticleSystemManager.particleManager.SpawnParticle(transform.position, Vector2.up, ParticleSystemManager.ParticleModes.HealParticle);
             Destroy(gameObject);
         }
     }

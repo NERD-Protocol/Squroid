@@ -27,17 +27,17 @@ public class CameraControl : MonoBehaviour
         this.borders = border;
     }
 
-    private void LateUpdate()
+    private void FixedUpdate()
     {
         float halfH = Camera.main.orthographicSize;
         float halfW = halfH * Camera.main.aspect;
         float x = Mathf.Clamp(player.position.x, borders.xMin + halfW, borders.xMax - halfW);
         float y = Mathf.Clamp(player.position.y, borders.yMin + halfH, borders.yMax - halfH);
-        transform.position = Vector3.Lerp(transform.position, new Vector3(x, y, -10f), smooth * Time.deltaTime);
+        transform.position = Vector3.Lerp(transform.position, new Vector3(x, y, -10f), smooth * Time.fixedDeltaTime);
 
         if (shakeTime > 0)
         {
-            shakeTime -= Time.deltaTime;
+            shakeTime -= Time.fixedDeltaTime;
             float t = Mathf.Clamp01(shakeTime / timeDuration);
             transform.position += (Vector3)(Random.insideUnitCircle * shakeStrenght * t);
         }

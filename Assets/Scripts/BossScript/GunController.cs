@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
-
 public class GunController : MonoBehaviour
 {
     [Header("Префабы")]
@@ -125,7 +123,7 @@ public class GunController : MonoBehaviour
         star.localScale = buf;
     }
 
-    static public void ChangeFriquencyShoot(float friquency)
+    public void ChangeFriquencyShoot(float friquency)
     {
         currentShootSpeed = friquency;
     }

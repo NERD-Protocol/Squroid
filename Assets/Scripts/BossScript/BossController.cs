@@ -16,6 +16,8 @@ public class BossController : MonoBehaviour, IDamageble
     [SerializeField] private OpenCeilScript openCeilScript;
     [SerializeField] private Transform helicopterSmoke;
     [SerializeField] private AudioSource helicopterEngine;
+    [SerializeField] private GunController gun1Control;
+    [SerializeField] private GunController gun2Control;
 
     [Header("Настройки визуала")]
     [SerializeField] private float maxFlyAmplitude = 0.5f;
@@ -120,7 +122,8 @@ public class BossController : MonoBehaviour, IDamageble
         currentPoints = pos;
         AttackPattern = 0;
         State = BossStates.Fight;
-        GunController.ChangeFriquencyShoot(friquency);
+        gun1Control.ChangeFriquencyShoot(friquency);
+        gun2Control.ChangeFriquencyShoot(friquency);
     }
 
     private void SteerTo(Vector2 target, float speed, float stopRadius)
